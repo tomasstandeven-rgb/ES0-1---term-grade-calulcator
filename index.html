@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths Term Grade Calculator</title>
+<meta name="claude:search" content="A maths term grade calculator for secondary school students. Enter grades out of 10 for attitude, workbook, Dr Frost, mental calculus and flashcard tests, progress tests and exams to see a weighted average, with self-assessment questionnaires for attitude and notebook grades. White page with three columns of cards and a big result box coloured by grade; the questionnaires use emoji and answers coloured from green to red. Also: weighted average calculator, grade tracker.">
+<style>
+/* Deliberately one light palette: the page is always pure white. */
+:root{color-scheme:light;--ink:#1c2430;--soft:#535d6b;--line:#e1e5ea;--field:#878f9c;--blue:#123a73;--blue-h:#0c2b57;--pale:#e8f1fc;--mid:#2f6fc4;--bad:#a3241b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.2;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.num,input,td,output{font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:auto;padding:clamp(24px,4vw,48px) clamp(16px,4vw,32px) 64px}
+.btn{min-height:44px;padding:9px 18px;border-radius:8px;border:1px solid var(--field);background:#fff;font-weight:600;cursor:pointer}
+.btn:hover{background:#f5f7f9}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.main:hover{background:var(--blue-h)}
+.btn:disabled,.btn.main:disabled:hover{background:#eceff2;border-color:#eceff2;color:#646d7a;cursor:not-allowed}
+.btn.link{border-color:#b9cbe4;color:var(--blue);width:100%;padding-inline:8px}
+.btn.link:hover{background:var(--pale)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header h1{font-size:clamp(28px,4vw,38px);letter-spacing:-.02em}
+header p{margin-top:10px;color:var(--soft);max-width:62ch}
+.hero{--c:#123a73;margin-top:28px;background:var(--c);color:#fff;border-radius:20px;padding:clamp(24px,4vw,40px) clamp(18px,4vw,48px);text-align:center;transition:background .3s}
+.hero.g1{--c:#b3322a}.hero.g2{--c:#b04a08}.hero.g3{--c:#2b7a3b}.hero.g4{--c:#0f6136}
+.hero h2{font-size:clamp(22px,3vw,30px);font-weight:700}
+.big{font-size:clamp(76px,13vw,132px);font-weight:800;line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.big small{font-size:.34em;font-weight:600;letter-spacing:0}
+.hero .score{display:flex;justify-content:center;align-items:center;gap:clamp(10px,2vw,24px);margin-top:6px}
+#heroFace{font-size:clamp(44px,7vw,76px);line-height:1}#heroFace:empty{display:none}
+.ten{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.7vw,8px);max-width:720px;margin:20px auto 0;font-size:15px;font-weight:600}
+.ten i{display:block;height:22px;border-radius:6px;margin-bottom:4px;background:linear-gradient(90deg,#fff var(--f,0%),rgb(255 255 255/.25) var(--f,0%))}
+.hero>p{margin-top:14px;font-size:16px}.hero>p:empty{display:none}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.facts>div{background:var(--pale);border-radius:12px;padding:14px 18px}
+.facts h3{font-size:15px;font-weight:600}
+.med{display:block;font-size:24px;font-weight:700;color:var(--blue);line-height:1.3}.med small{font-size:15px;font-weight:500}
+.facts p{font-size:14px;color:var(--soft)}
+.track{height:8px;border-radius:4px;background:#c5d6ec;margin-top:10px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--blue);border-radius:4px}
+.note{margin-top:14px;font-size:15px;color:var(--soft);max-width:90ch}
+</style>
+<header>
+  <h1>Maths Term Grade Calculator</h1>
+  <p>Enter your grades or use the self-assessment tools to calculate your estimated maths term grade.</p>
+</header>
+
+<style>
+.warn{margin-top:24px;border:3px solid #e0a100;background:#fff6d6;border-radius:16px;padding:clamp(16px,2.5vw,26px)}
+.warn h2{font-size:clamp(21px,2.6vw,27px)}
+.warn>p{margin-top:8px;font-size:17px}
+.warn ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.warn li{background:#fff;border-radius:10px;padding:14px 16px}
+.warn li strong{display:block;margin-bottom:4px}
+.warn .zero{background:#fde5e4}.warn .zero strong{color:#a3241b}
+.late{margin-top:12px;padding:10px 14px;border-radius:10px;background:#fde5e4;font-size:14.5px}
+@media(max-width:760px){.warn ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="warn" aria-labelledby="warnTitle">
+  <h2 id="warnTitle">⚠️ This is not your official final grade</h2>
+  <p>It is only an indication of what you might get. Use it to check your own progress and work independently.</p>
+  <ul>
+    <li><strong>🙋 Attitude and Workbook</strong>The grades you give yourself are only your opinion. Your teacher’s grade is the one that counts.</li>
+    <li><strong>🔢 Everything else</strong>These are just numbers. If you enter your real grades, the calculation is correct.</li>
+    <li class="zero"><strong>❄️ Dr Frost paper not handed in = 0</strong>Doing it online is not enough. You must also hand in the paper version, in person and on time. Not the next day, and no “I forgot”.</li>
+  </ul>
+</section>
+
+<section class="hero" id="hero" aria-labelledby="heroLabel">
+  <h2 id="heroLabel">Your grade so far is</h2>
+  <div class="score"><output class="big" id="heroGrade" aria-live="polite">– <small>/ 10</small></output><span id="heroFace" aria-hidden="true"></span></div>
+  <div class="ten" id="heroTen" aria-hidden="true"></div>
+  <p id="heroSub"></p>
+</section>
+<div class="facts">
+  <div><h3>Weighted contribution</h3><output class="med" id="heroContrib">–</output><p>Earned so far towards the full term grade</p></div>
+  <div><h3>Grades entered</h3><output class="med" id="heroCover">0%</output><p>of the term weighting</p><div class="track" aria-hidden="true"><i id="heroBar"></i></div></div>
+</div>
+<p class="note" id="notice"></p>
+<p class="note" id="saveNote" hidden>Your browser is blocking saved data, so your grades will be lost if you close or refresh this page.</p>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 28px;margin-top:44px;align-items:start}
+.col>h2{font-size:21px;margin-bottom:16px}
+.cards{display:grid;gap:20px}
+.card{border:1px solid var(--line);border-radius:12px;padding:20px;background:#fff}
+.card>h3{display:flex;justify-content:space-between;gap:12px;font-size:18px}
+.card>h3 span{flex:none;color:var(--soft);font-weight:500;font-size:16px}
+.card>h3 b{font-weight:inherit}.card>h3 i{font-style:normal}
+.ex{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fff8dc;font-size:14.5px}
+.ex p+p{margin-top:4px}.ex .work{margin:6px 0 0;gap:2px 6px}
+.group{margin-top:18px}
+.group+.group{border-top:1px solid var(--line);padding-top:18px}
+.group h4{margin:16px 0 0;font-size:16px}
+.ask label{display:block;margin-bottom:8px}
+.step{display:flex;gap:8px}
+.step button{width:44px;height:44px;border:1px solid var(--field);border-radius:8px;background:#fff;font-size:20px;line-height:1;cursor:pointer}
+.step button:hover{background:#f5f7f9}
+.step button:disabled{color:#a9b0ba;border-color:var(--line);cursor:default}
+input.f{width:76px;height:44px;border:1px solid var(--field);border-radius:8px;background:#fff;text-align:center;padding:4px}
+input.f[aria-invalid=true]{border:2px solid var(--bad)}
+.row{padding-top:14px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.line label b{display:block;font-weight:500}
+.line label span{display:block;font-size:14px;color:var(--soft)}
+.mark{display:flex;align-items:center;gap:8px;flex:none;color:var(--soft)}
+.mark input{color:var(--ink)}
+.mark.two input{width:62px}
+.conv{text-align:right;font-size:14px;color:var(--soft);margin-top:4px}
+.err{color:var(--bad);font-size:14px;margin-top:6px}
+.err:empty,.conv:empty{display:none}
+.row .btn{margin-top:10px}
+.avg{margin-top:20px;background:var(--pale);border-radius:8px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:500}
+.avg output{flex:none;font-size:20px;font-weight:700;color:var(--blue)}
+.avg small{font-size:15px;font-weight:500}
+@media(max-width:999px){
+ .board{grid-template-columns:minmax(0,1fr)}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .cards>.card:first-child:nth-last-child(odd){grid-column:1/-1}
+}
+@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="board" id="board"></div>
+
+<style>
+.locked .facts,.locked #notice,.locked .sum>h2,.locked .sum>table,.locked .sum>details{display:none}
+.go{margin-top:48px;text-align:center}
+.go button{border:0;border-radius:18px;background:var(--blue);color:#fff;font-size:clamp(21px,3vw,28px);font-weight:700;padding:20px clamp(28px,6vw,64px);cursor:pointer;box-shadow:0 6px 0 #08203f;transition:transform .1s,box-shadow .1s}
+.go button:hover{background:var(--blue-h)}
+.go button:active{transform:translateY(5px);box-shadow:0 1px 0 #08203f}
+.go p{margin-top:16px;color:var(--soft)}.go p.err{color:var(--bad);font-size:16px}
+</style>
+<div class="go"><button type="button" id="go">🥁 Calculate my grade</button><p id="goNote" role="status"></p></div>
+
+<style>
+.sum{margin-top:56px}
+.sum h2{font-size:21px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead th{font-size:14px;color:var(--soft);font-weight:600;vertical-align:bottom}
+tbody th{font-weight:500}
+tfoot th,tfoot td{font-weight:700;border:0}
+details{margin-top:20px}
+summary{cursor:pointer;font-weight:600;color:var(--blue);padding:10px 0;width:fit-content}
+.work{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:8px 0 20px}
+.work+p{color:var(--soft);font-size:15px}
+details p.k{font-weight:600}
+.foot{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.foot p{color:var(--soft);font-size:15px;max-width:66ch}
+@media(max-width:600px){th,td{padding:10px 5px;font-size:14px}thead th{font-size:13px}}
+</style>
+<section class="sum">
+  <h2>Assessment breakdown</h2>
+  <table>
+    <thead><tr><th scope="col">Category</th><th scope="col">Average</th><th scope="col">Weighting</th><th scope="col">Contribution</th></tr></thead>
+    <tbody id="sumBody"></tbody>
+    <tfoot id="sumFoot"></tfoot>
+  </table>
+  <details id="how">
+    <summary>How is my grade calculated?</summary>
+    <div id="howBody"></div>
+  </details>
+  <div class="foot">
+    <p>Your grades and answers are saved only in this browser, on this device.</p>
+    <button class="btn" id="reset" type="button">Reset all grades</button>
+  </div>
+</section>
+</main>
+
+<style>
+dialog{border:0;padding:0;border-radius:14px;background:#fff;color:var(--ink);width:min(680px,calc(100vw - 32px));max-height:min(860px,calc(100dvh - 32px));overflow:hidden}
+dialog::backdrop{background:rgb(20 28 40/.5)}
+dialog[open]{display:flex;flex-direction:column}
+#quiz form{display:flex;flex-direction:column;flex:1;min-height:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 24px;border-bottom:1px solid var(--line)}
+.top h2{font-size:18px}
+.top p{font-size:14px;color:var(--soft)}
+.x{flex:none;min-width:44px;height:44px;border:0;border-radius:8px;background:none;font-size:26px;line-height:1;cursor:pointer}
+.x:hover{background:#f1f3f6}
+.body{padding:24px;overflow-y:auto;flex:1}
+.prog{margin-bottom:22px;font-size:15px;color:var(--soft)}
+.prog .track{background:var(--line)}.prog .track i{background:var(--mid)}
+.body h3{font-size:22px}
+.body h3+p{margin-top:8px}
+.hint{font-size:15px;color:var(--soft);margin-top:10px}
+fieldset{border:0;margin:0;padding:0}
+.lv4{--t:#e3f6e8;--b:#7cc793;--d:#1c7540}.lv3{--t:#f0f8d9;--b:#b2cd62;--d:#55721a}.lv2{--t:#fff6cf;--b:#e6c646;--d:#846300}.lv1{--t:#ffeada;--b:#f0a872;--d:#ad4c0c}.lv0{--t:#fde5e4;--b:#eb9a96;--d:#b02c28}
+.opt{display:flex;gap:14px;align-items:center;background:var(--t);border:2px solid transparent;border-radius:16px;padding:10px 14px;margin-top:10px;cursor:pointer;min-height:64px;transition:transform .15s,border-color .15s}
+.opt:first-of-type{margin-top:18px}
+.opt:hover{border-color:var(--b)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt .face{flex:none;font-size:32px;line-height:1;transition:transform .15s}
+.opt>span:nth-of-type(2){flex:1;line-height:1.35}
+.opt strong{display:block;color:var(--d);font-size:17px}
+.pill{flex:none;min-width:34px;height:34px;padding:0 8px;border-radius:17px;background:#fff;color:var(--d);display:inline-grid;place-items:center;font-style:normal;font-weight:700}
+.opt:has(:checked){border-color:var(--d);transform:scale(1.015)}
+.opt:has(:checked) .face{transform:scale(1.2)}
+.opt:has(:checked) .pill{background:var(--d);color:#fff}
+.opt:has(:focus-visible){outline:3px solid var(--mid);outline-offset:2px}
+.qe{font-size:44px;line-height:1;margin-bottom:10px}
+td .pill{height:28px;background:var(--t);white-space:nowrap}
+.box{background:var(--t);border-radius:14px;padding:14px 18px;margin-top:16px}.body .box h4{margin:0 0 4px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px 24px;border-top:1px solid var(--line)}
+.nav.res{justify-content:flex-start}
+.intro p{margin-top:14px}.intro h3+p{font-size:18px}
+.res-top{background:var(--blue);color:#fff;border-radius:10px;padding:18px 22px}
+.res-top b{display:block;font-size:44px;line-height:1.1}
+.res-top b small{font-size:20px;font-weight:500}
+.body h4{font-size:17px;margin:26px 0 6px}
+.body ul{margin:0;padding-left:20px}.body li{margin-top:7px}
+.gain{color:var(--soft);font-size:14px}
+#ask{width:min(440px,calc(100vw - 32px))}
+#ask .in{padding:24px}#ask h2{font-size:20px}#ask p{margin:10px 0 22px}
+#ask .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+@media(max-width:640px){
+ #quiz{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+ .top{padding-left:16px}.body{padding:18px 16px}.nav{padding:12px 16px}
+ .nav .btn{flex:1}.nav.res .main{flex-basis:100%}
+ .body h3{font-size:20px}.opt{padding:8px 12px;gap:12px;margin-top:8px;font-size:15px}.opt .face{font-size:27px}.qe{font-size:32px;margin-bottom:6px}.prog{margin-bottom:14px}
+}
+</style>
+<dialog id="quiz" aria-labelledby="quizTitle"><form id="quizForm" novalidate></form></dialog>
+<style>
+#reveal{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;background:#123a73;color:#fff;transition:background .4s}
+#reveal.g1{background:#b3322a}#reveal.g2{background:#b04a08}#reveal.g3{background:#2b7a3b}#reveal.g4{background:#0f6136}
+#stage{margin:auto;width:100%;padding:24px 18px;text-align:center;position:relative;z-index:1}
+#stage h2{font-size:clamp(26px,5vw,44px)}
+#stage .drum{font-size:clamp(70px,14vw,120px);line-height:1.1;animation:shake .28s infinite alternate}
+#stage .big{display:block;font-size:clamp(100px,24vw,230px);margin:10px 0}
+#stage .spin{opacity:.55}
+#stage .face{font-size:clamp(60px,11vw,110px);line-height:1}
+#stage .pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+#stage p{font-size:18px;margin-top:16px}
+#stage .ten{margin-top:8px}
+#stage .btn{margin-top:26px;border:0;font-size:18px;padding:13px 28px;color:var(--ink)}
+#reveal :focus-visible{outline-color:#fff}
+.bit{position:absolute;top:-60px;font-size:30px;animation:fall linear both}
+@keyframes shake{from{transform:rotate(-9deg)}to{transform:rotate(9deg) scale(1.08)}}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+@keyframes fall{to{transform:translateY(calc(100dvh + 120px)) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.bit{display:none}}
+</style>
+<dialog id="reveal" aria-labelledby="revealTitle"><div id="stage"></div></dialog>
+<dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText"><div class="in">
+  <h2 id="askTitle"></h2><p id="askText"></p>
+  <div class="acts"><button class="btn" id="askNo" type="button">Cancel</button><button class="btn main" id="askYes" type="button"></button></div>
+</div></dialog>
+
+<script>
+{
+/* ============================================================
+   SETTINGS: edit weightings and categories here.
+   weight  = percentage of the term grade.
+   convert = the worked example that shows students how to get a grade out of 10.
+   Add outOf:true to a group if students should type the maximum mark instead.
+   To add a category, copy one of the entries below and give it new ids.
+   When the weights total 100 the page shows a final grade
+   as soon as every grade box is filled in.
+   ============================================================ */
+const CONFIG = {
+  maxAssessments: 100,
+  columns: ['Learning Habits', 'Independent Practice', 'Assessments'],
+  categories: [
+    { id:'attitude', emoji:'🙋', name:'Attitude', weight:10, column:0, average:'Average Attitude Grade',
+      groups:[{ id:'att', quiz:'attitude', items:[['Attitude Grade 1','First half of term'],['Attitude Grade 2','Second half of term']] }] },
+    { id:'workbook', emoji:'📓', name:'Workbook', weight:10, column:0, average:'Average Workbook Grade',
+      groups:[{ id:'wb', quiz:'notebook', item:'Workbook Check', start:0, ask:'How many workbook checks have you had this term?' }] },
+    { id:'drfrost', emoji:'❄️', name:'Dr Frost', weight:10, column:1, average:'Average Dr Frost Grade',
+      convert:{ right:24, total:30, what:'questions' },
+      reminder:'<strong>📄 Paper version not handed in on time = 0.</strong> Doing it online is not enough. Count every assignment you were set, and enter 0 for any paper you didn’t hand in.',
+      groups:[{ id:'df', item:'Dr Frost', start:0, ask:'How many Dr Frost assignments have you been set this term?' }] },
+    { id:'tests', emoji:'🧠', name:'Mental Calculus & Flashcard Tests', weight:10, column:1, average:'Average of Tests',
+      convert:{ right:60, total:80, what:'questions' },
+      groups:[
+        { id:'fc', title:'Flashcard Tests', item:'Flashcard Test', start:0, ask:'How many flashcard tests have you completed?' },
+        { id:'mc', title:'Mental Calculus', item:'Mental Calculus', start:0, ask:'How many mental calculus tests have you completed?' }] },
+    { id:'progress', emoji:'📈', name:'Progress Tests', weight:10, column:2, average:'Average Progress Test Grade',
+      groups:[{ id:'pt', item:'Progress Test', start:2, ask:'How many progress tests have you completed this term?' }] },
+    { id:'midterm', emoji:'📝', name:'Midterm Exam', weight:15, column:2, groups:[{ id:'mid', items:[['Midterm Exam grade']] }] },
+    { id:'term', emoji:'🏁', name:'Term Exam', weight:35, column:2, groups:[{ id:'end', items:[['Term Exam grade']] }] }
+  ]
+};
+
+/* ============ Questionnaires ============ */
+const ESTIMATE = 'Self-assessment grades are estimates and may differ from your teacher’s official grades.';
+const QUIZZES = {
+  attitude: {
+    title:'Attitude Self-Assessment', top:4, strongFrom:3,
+    intro:'This self-assessment is an opportunity to reflect honestly on your learning habits. Choose the answers that best describe your usual behaviour, rather than what you think your teacher wants to hear.',
+    grade: s => s.reduce((a,b)=>a+b,0) / 24 * 10,
+    questions: [
+      { emoji:'✏️', name:'Mini whiteboard use', points:10/6, q:'How effectively do you use your mini whiteboard during maths lessons?',
+        a:[["Not yet", "I don’t really try, or I misuse my whiteboard."], ["Rarely", "I rarely try alone and need lots of reminders."], ["Sometimes", "I try some, but I also copy, doodle or lose focus."], ["Usually", "I try most questions myself, with a few reminders."], ["Consistently", "I try every question myself and join in."]],
+        good:'You use your mini whiteboard to have a go at questions yourself.',
+        low:'In your next lesson, write something for every whiteboard question, even if it is only the first step.',
+        mid:'Finish your own attempt before you look at anyone else’s board.' },
+      { emoji:'📒', name:'Note-taking and classwork', points:10/6, q:'How consistently do you complete classwork and take useful mathematical notes?',
+        a:[["Not yet", "I do little or no classwork or notes."], ["Rarely", "A lot is missing, even after reminders."], ["Sometimes", "Some of my classwork and notes are missing."], ["Usually", "I finish most of it, with a few gaps."], ["Consistently", "I finish my classwork and my notes are clear and useful."]],
+        good:'You keep up with classwork and record notes you can use.',
+        low:'Start by copying one worked example from every lesson, with the date and title.',
+        mid:'Use the last two minutes of each lesson to check for gaps in your notes and fill them in.' },
+      { emoji:'🎯', name:'Conduct, focus and independence', points:10/6, q:'How well do you manage your behaviour and learning during lessons?',
+        a:[["Not yet", "My behaviour or lack of effort often stops learning."], ["Rarely", "I often lose focus, distract others or need reminders."], ["Sometimes", "I get distracted and need reminders to stay on task."], ["Usually", "I’m focused and respectful, with a few reminders."], ["Consistently", "I’m focused, respectful and work independently."]],
+        good:'You stay focused and manage your own learning in lessons.',
+        low:'Choose one thing that distracts you most and agree a plan with your teacher, such as a different seat.',
+        mid:'When you notice you have drifted off, go back to the last question you finished and start the next one.' },
+      { emoji:'💻', name:'Dr Frost and home practice', points:10/6, q:'How consistently do you complete independent maths practice?',
+        a:[["Not yet", "I do little or no practice."], ["Rarely", "I rarely do it, or I only try a little."], ["Sometimes", "I do some of it, but my effort varies."], ["Usually", "I do most of it and make a real effort."], ["Consistently", "I do it on time, try hard and learn from mistakes."]],
+        good:'You practise maths regularly outside lessons.',
+        low:'Pick a fixed day and do just 10 minutes of Dr Frost. A short, regular start is enough.',
+        mid:'Start each assignment the day it is set, so you have time to retry the questions you got wrong.' },
+      { emoji:'📝', name:'Low-stakes quiz performance', points:10/6, q:'How well do your low-stakes quiz results demonstrate your understanding?',
+        a:[["Not yet", "I understand very little so far, or I don’t really try."], ["Big gaps", "My results often show big gaps."], ["Partly there", "I understand some of it."], ["Good", "I understand most of it, with some gaps."], ["Strong", "My results always show I understand it well."]],
+        good:'Your quiz results show that you understand what you have been learning.',
+        low:'After your next quiz, choose one question you got wrong and ask your teacher to go through it with you.',
+        mid:'Keep a short list of the quiz topics you get wrong, and practise one of them each week.' },
+      { emoji:'💪', name:'Effort and perseverance', points:10/6, q:'How do you respond when mathematics becomes challenging?',
+        a:[["Not yet", "I don’t really try challenging work."], ["Rarely", "I often give up or avoid hard questions."], ["Sometimes", "I keep trying at times, but give up or wait for help too soon."], ["Usually", "I usually keep going and make a real effort."], ["Consistently", "I keep going, ask for help when I need it and learn from mistakes."]],
+        good:'You keep going when the maths gets difficult.',
+        low:'When you are stuck, write down what the question tells you and what you need to find. That counts as a start.',
+        mid:'Try two different approaches before asking for help, then ask about the exact step where you got stuck.' }
+    ]
+  },
+  notebook: {
+    title:'Notebook Self-Assessment', top:3, strongFrom:3,
+    intro:'Your maths notebook is a tool for learning, not a presentation competition. What matters most is completing exercises, showing mathematical working, marking your work and learning from mistakes.',
+    extra:'Theory should be clear, complete and organised. Exercises only need to be readable, show your mathematical working and include meaningful corrections.',
+    grade: s => s[0]/3*4 + s[1]/3*4 + s[2]/3*1.5 + s[3]/3*0.5,
+    questions: [
+      { emoji:'✅', name:'Exercises completed', pct:40, points:4, q:'How consistently have you completed your assigned exercises?',
+        a:[["Very few", "I’ve done very few exercises, or none."], ["Some", "A lot of exercises are missing or unfinished."], ["Most", "Most are done, but some questions or working are missing."], ["Almost all", "Almost all are done, and I show my working."]],
+        good:'You complete your exercises and show your working.',
+        low:'List the missing exercises and complete one set a day, starting with the most recent topic.',
+        mid:'Go back through your last three exercises and fill in any missing questions or working.' },
+      { emoji:'🔍', name:'Exercises marked and corrected', pct:40, points:4, q:'How consistently have you marked your exercises and corrected your mistakes?',
+        hint:'A meaningful correction shows how to reach the correct answer when appropriate. Copying the answer is not enough.',
+        a:[["Very few", "Very few or none are marked or corrected."], ["Some", "Some are marked, but many mistakes aren’t properly corrected."], ["Most", "Most are marked and corrected, with a few gaps."], ["Almost all", "Almost all are marked, and my corrections show the correct method."]],
+        good:'You mark your work and learn from your mistakes.',
+        low:'Mark your next exercise as soon as you finish it, then redo one wrong answer with full working.',
+        mid:'For every wrong answer, write out the correct method beside it, not just the answer.' },
+      { emoji:'💡', name:'Theory and notes', pct:15, points:1.5, q:'How useful, complete and organised are your mathematical notes?',
+        a:[["Very little", "I have little or no useful theory."], ["Some", "My notes are often incomplete, unclear or hard to use."], ["Most", "Most of my notes are clear and useful, with a few gaps."], ["Complete", "My notes are clear, complete, organised and great for revision."]],
+        good:'Your notes are clear and useful for revision.',
+        low:'For each topic, write a title, the key rule and one worked example.',
+        mid:'Compare your notes with a classmate’s and add any rule or example you are missing.' },
+      { emoji:'🗂️', name:'Organisation and readability', pct:5, points:0.5, q:'Can you easily find and understand the mathematical work in your notebook?',
+        hint:'Don’t lose marks for your handwriting, a lack of colour or decoration, or minor untidiness. If the maths can be understood, that is what counts.',
+        a:[["Not yet", "My work is almost impossible to read or follow."], ["Rarely", "My work is often hard to read, find or follow."], ["Usually", "My work is readable, with a few organisation issues."], ["Yes", "My work is readable and easy to follow."]],
+        good:'Your work is easy to find and follow.',
+        low:'Write the date, page and exercise number at the start of each piece of work.',
+        mid:'Number every question and leave a line between them, so your working is easy to follow.' }
+    ]
+  }
+};
+
+/* ============ Helpers ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const DASH = '–', KEY = 'maths-term-grade-v1';
+const fmt = x => x == null || !Number.isFinite(x) ? DASH : (Math.round((x + 1e-9) * 100) / 100).toFixed(2);
+/* The overall grade is shown to 1 decimal place */
+const round1 = x => Math.round((x + 1e-9) * 10) / 10;
+const pct = x => +x.toFixed(2) + '%';
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0) / a.length : null;
+const clamp10 = x => Math.min(10, Math.max(0, x));
+const groups = CONFIG.categories.flatMap(c => c.groups);
+const needsConvert = new Set(CONFIG.categories.filter(c => c.convert).flatMap(c => c.groups));
+const groupOf = id => groups.find(g => g.id === id);
+/* Accepts 7.5 and 7,5. Returns null when empty, NaN when not a number. */
+const num = s => { s = String(s).trim().replace(',', '.'); return s === '' ? null : /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN; };
+
+/* ============ State ============
+   One list of rows per group. Row: v = text typed, m = maximum mark,
+   x = exact self-assessment grade behind a rounded v, a = questionnaire answers */
+const blank = () => ({ v:'', m:'10' });
+const fresh = () => Object.fromEntries(groups.map(g => [g.id, Array.from({length: g.items ? g.items.length : g.start}, blank)]));
+let state = fresh(), canSave = true;
+
+const clean = saved => {
+  const s = fresh();
+  if (!saved || typeof saved !== 'object') return s;
+  for (const g of groups) {
+    const rows = saved[g.id];
+    if (!Array.isArray(rows)) continue;
+    const n = g.items ? g.items.length : Math.min(rows.length, CONFIG.maxAssessments);
+    s[g.id] = Array.from({length:n}, (_, i) => {
+      const r = rows[i] || {}, o = blank(), quiz = QUIZZES[g.quiz];
+      if (typeof r.v === 'string') o.v = r.v.slice(0, 12);
+      if (typeof r.m === 'string') o.m = r.m.slice(0, 12);
+      if (!g.outOf && o.m !== '10') { const old = readRow({ outOf:true }, o).grade; if (old !== null) o.v = fmt(old); o.m = '10'; }   // older saves had a maximum mark
+      if (quiz && Number.isFinite(r.x) && r.x >= 0 && r.x <= 10) o.x = r.x;
+      if (quiz && Array.isArray(r.a)) o.a = quiz.questions.map((_, j) => Number.isInteger(r.a[j]) && r.a[j] >= 0 && r.a[j] <= quiz.top ? r.a[j] : null);
+      return o;
+    });
+  }
+  return s;
+};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); canSave = true; } catch { canSave = false; } $('saveNote').hidden = canSave; };
+
+/* ============ Calculations ============ */
+/* -> { grade: number out of 10 or null, error: text, bad: 'v' | 'm' } */
+function readRow(g, r) {
+  let max = 10;
+  if (g.outOf) {
+    max = num(r.m);
+    if (max === null || Number.isNaN(max) || max <= 0) return { grade:null, bad:'m', error:'The maximum mark must be more than 0.' };
+  }
+  const v = num(r.v);
+  if (v === null) return { grade:null, error:'' };
+  if (Number.isNaN(v)) return { grade:null, bad:'v', error:`Enter a number from 0 to ${max}.` };
+  if (v < 0) return { grade:null, bad:'v', error:`Marks can’t be negative. Enter a number from 0 to ${max}.` };
+  if (v > max) return { grade:null, bad:'v', error: needsConvert.has(g) ? 'This grade must be out of 10. Use the example above to convert it first.' : `The maximum mark is ${max}. Enter a number from 0 to ${max}.` };
+  return { grade: r.x != null ? r.x : v / max * 10, error:'' };
+}
+function calculate() {
+  const cats = CONFIG.categories.map(c => {
+    const all = c.groups.flatMap(g => state[g.id].map(r => readRow(g, r).grade));
+    const avg = mean(all.filter(x => x !== null));   // every individual grade counts equally
+    return { c, avg, contrib: avg === null ? null : avg * c.weight / 100, complete: all.length > 0 && all.every(x => x !== null) };
+  });
+  const used = cats.filter(k => k.avg !== null);
+  const covered = used.reduce((s,k) => s + k.c.weight, 0);
+  const total = CONFIG.categories.reduce((s,c) => s + c.weight, 0);
+  const full = Math.abs(total - 100) < 1e-9;
+  return { cats, used, covered, total, full,
+    provisional: covered > 0 ? used.reduce((s,k) => s + k.avg * k.c.weight, 0) / covered : null,
+    contribution: used.length ? used.reduce((s,k) => s + k.contrib, 0) : null,
+    final: full && cats.every(k => k.complete) };
+}
+
+/* ============ Components ============ */
+const rowLabel = (g, i) => g.items ? g.items[i][0] : `${g.item} ${i + 1}`;
+
+function gradeRow(g, i) {
+  const r = state[g.id][i], id = `${g.id}-${i}`, label = rowLabel(g, i), sub = g.items?.[i][1];
+  return `<div class="row" id="row-${id}"><div class="line">
+    <label for="v-${id}"><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</label>
+    <div class="mark${g.outOf ? ' two' : ''}"><input class="f" id="v-${id}" data-g="${g.id}" data-i="${i}" data-k="v" inputmode="decimal" autocomplete="off" maxlength="12" value="${esc(r.v)}" aria-describedby="e-${id}"><span>/</span>${
+      g.outOf ? `<input class="f" id="m-${id}" data-g="${g.id}" data-i="${i}" data-k="m" inputmode="decimal" autocomplete="off" maxlength="12" value="${esc(r.m)}" aria-label="${esc(label)}, maximum mark" aria-describedby="e-${id}">` : '<span>10</span>'}</div></div>
+    ${g.outOf ? `<p class="conv num" id="c-${id}"></p>` : ''}<p class="err" id="e-${id}"></p>
+    ${g.quiz ? `<button class="btn link" type="button" data-quiz="${g.id}" data-i="${i}"><i aria-hidden="true">✨</i> Calculate my ${g.quiz === 'attitude' ? 'attitude' : 'workbook'} grade<span class="vh"> for ${esc(label)}</span></button>` : ''}</div>`;
+}
+const countBox = g => `<div class="ask"><label for="n-${g.id}">${esc(g.ask)}</label><div class="step">
+    <button type="button" data-step="-1" data-g="${g.id}" aria-label="One fewer ${esc(g.item)}">−</button>
+    <input class="f" id="n-${g.id}" data-count="${g.id}" inputmode="numeric" autocomplete="off" maxlength="4" aria-describedby="ne-${g.id}">
+    <button type="button" data-step="1" data-g="${g.id}" aria-label="One more ${esc(g.item)}">+</button></div>
+    <p class="err" id="ne-${g.id}" role="status"></p></div>`;
+const averageBox = c => c.average ? `<div class="avg"><span>${esc(c.average)}</span><output id="avg-${c.id}">${DASH}</output></div>` : '';
+const example = ({ right, total, what }) => `<div class="ex"><p><strong>💡 How to get your grade out of 10</strong></p>
+    <p>Divide the number you got right by the total number of ${what}, then multiply by 10.</p>
+    <p>For example, ${right} correct out of ${total}:</p>
+    <div class="work num"><span>Grade</span><span>= ${right} ÷ ${total} × 10</span><span></span><span>= ${+(right / total).toFixed(4)} × 10</span><span></span><strong>= ${+(right / total * 10).toFixed(2)}</strong></div></div>`;
+const card = c => `<section class="card" aria-labelledby="h-${c.id}"><h3 id="h-${c.id}"><b><i aria-hidden="true">${c.emoji || ''}</i> ${esc(c.name)}</b> <span>${pct(c.weight)}</span></h3>${c.convert ? example(c.convert) : ''}${c.reminder ? `<p class="late">${c.reminder}</p>` : ''}
+    ${c.groups.map(g => `<div class="group">${g.items ? '' : countBox(g)}${g.title ? `<h4 id="t-${g.id}">${esc(g.title)}</h4>` : ''}<div id="rows-${g.id}"></div></div>`).join('')}
+    ${averageBox(c)}</section>`;
+
+function drawBoard() {
+  $('board').innerHTML = CONFIG.columns.map((name, i) =>
+    `<section class="col"><h2>${esc(name)}</h2><div class="cards">${CONFIG.categories.filter(c => c.column === i).map(card).join('')}</div></section>`).join('');
+  groups.forEach(g => { syncRows(g); if (!g.items) $('n-' + g.id).value = state[g.id].length; });
+  update();
+}
+/* Adds or removes boxes at the end only, so existing boxes are never redrawn. */
+function syncRows(g) {
+  const box = $('rows-' + g.id), n = state[g.id].length;
+  while (box.children.length > n) box.lastElementChild.remove();
+  while (box.children.length < n) box.insertAdjacentHTML('beforeend', gradeRow(g, box.children.length));
+  if (g.title) $('t-' + g.id).hidden = !n;
+}
+
+/* The grade stays hidden until the student presses "Calculate my grade". Reloading the page hides it again. */
+let revealed = false;
+const tenBlocks = shown => Array.from({ length:10 }, (_, i) => `<span><i style="--f:${Math.round(Math.min(1, Math.max(0, shown - i)) * 100)}%"></i>${i + 1}</span>`).join('');
+function gradeView(R) {
+  const none = R.provisional === null, shown = none ? 0 : round1(R.provisional);
+  const band = none ? 0 : shown < 5 ? 1 : shown < 7 ? 2 : shown < 9 ? 3 : 4;   // box colour: red, orange, green, dark green
+  return { band, shown, face:['', '💪', '🙂', '😄', '🤩'][band], big:`${none ? DASH : shown.toFixed(1)} <small>/ 10</small>`,
+    label: R.final ? 'Your estimated final grade is' : 'Your grade so far is',
+    sub: none ? 'Enter a grade below to see your result.' : R.final ? 'All your grades are in! Your teacher decides your official grade.' : 'Provisional weighted average of the grades you have entered' };
+}
+
+function update() {
+  for (const g of groups) {
+    state[g.id].forEach((r, i) => {
+      const id = `${g.id}-${i}`, res = readRow(g, r);
+      $('e-' + id).textContent = res.error;
+      $('v-' + id).setAttribute('aria-invalid', res.bad === 'v');
+      if (g.outOf) {
+        $('m-' + id).setAttribute('aria-invalid', res.bad === 'm');
+        $('c-' + id).textContent = res.grade !== null && num(r.m) !== 10 ? `= ${fmt(res.grade)} / 10` : '';
+      }
+    });
+    if (!g.items) {
+      const [less, more] = document.querySelectorAll(`[data-step][data-g="${g.id}"]`);
+      less.disabled = !state[g.id].length; more.disabled = state[g.id].length >= CONFIG.maxAssessments;
+    }
+  }
+  const R = calculate();
+  for (const k of R.cats) if (k.c.average) $('avg-' + k.c.id).innerHTML = k.avg === null ? DASH : `${fmt(k.avg)} <small>/ 10</small>`;
+
+  const V = revealed ? gradeView(R) : { band:0, shown:0, face:'🤫', label:'Ready to find out your grade?', big:'? <small>/ 10</small>',
+    sub:`Fill in your grades, then press “Calculate my grade” at the bottom. ${pct(R.covered)} of your term grade is filled in.` };
+  document.querySelector('main').classList.toggle('locked', !revealed);
+  $('heroLabel').textContent = V.label;
+  $('heroSub').textContent = V.sub;
+  if ($('heroGrade').innerHTML !== V.big) $('heroGrade').innerHTML = V.big;
+  $('hero').className = 'hero g' + V.band;
+  $('heroFace').textContent = V.face;
+  $('heroTen').innerHTML = tenBlocks(V.shown);
+  $('go').textContent = revealed ? '🥁 Calculate my grade again' : '🥁 Calculate my grade';
+  if (R.used.length) { $('goNote').textContent = ''; $('goNote').className = ''; }
+  $('heroContrib').innerHTML = R.contribution === null ? DASH : `${round1(R.contribution).toFixed(1)} <small>/ 10</small>`;
+  $('heroCover').textContent = pct(R.covered);
+  $('heroBar').style.width = Math.min(100, R.covered) + '%';
+  $('notice').textContent = R.final ? '' : R.full
+    ? 'This grade is provisional until all of your grades have been entered.'
+    : `This grade is provisional. The assessments on this page make up ${pct(R.total)} of the term grade${R.total < 100 ? `, and the other ${pct(100 - R.total)} is not included yet` : ''}.`;
+
+  $('sumBody').innerHTML = R.cats.map(k => `<tr><th scope="row">${esc(k.c.name)}</th><td>${fmt(k.avg)}</td><td>${pct(k.c.weight)}</td><td>${fmt(k.contrib)}</td></tr>`).join('');
+  $('sumFoot').innerHTML = `<tr><th scope="row">Grades entered so far</th><td>${fmt(R.provisional)}</td><td>${pct(R.covered)}</td><td>${fmt(R.contribution)}</td></tr>`;
+
+  const part = k => `${fmt(k.avg)} × ${+k.c.weight.toFixed(2)}`;
+  $('howBody').innerHTML = !R.used.length ? '<p>Enter at least one grade to see your own calculation here.</p>' : `
+    <p class="k">${R.final ? 'Estimated final grade' : 'Provisional weighted average'}</p>
+    <p>Multiply each average by its weighting, add the results, then divide by the total weighting of the grades you have entered.</p>
+    <div class="work num"><span>=</span><span>(${R.used.map(part).join(' + ')}) ÷ ${+R.covered.toFixed(2)}</span><span>=</span><span>${fmt(R.provisional)}</span><span>=</span><strong>${round1(R.provisional).toFixed(1)} (to 1 decimal place)</strong></div>
+    <p class="k" style="color:inherit;font-size:16px">Weighted contribution</p>
+    <p>Use the same total, but divide by 100, because the full term grade is worth 100%. Anything you have not entered yet adds nothing.</p>
+    <div class="work num"><span>=</span><span>(${R.used.map(part).join(' + ')}) ÷ 100</span><span>=</span><strong>${fmt(R.contribution)}</strong></div>
+    <p>Category averages are shown to 2 decimal places, but the calculator uses their exact values.</p>`;
+}
+const changed = () => { update(); save(); };
+
+/* ============ Confirmation ============ */
+function confirmBox(title, text, yes) {
+  $('askTitle').textContent = title; $('askText').textContent = text; $('askYes').textContent = yes;
+  const d = $('ask'); d.returnValue = ''; d.showModal(); $('askNo').focus();
+  return new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'yes'), { once:true }));
+}
+$('askNo').onclick = () => $('ask').close('no');
+$('askYes').onclick = () => $('ask').close('yes');
+
+/* ============ Number of assessments ============ */
+const isFilled = r => r.v.trim() !== '' || (r.a || []).some(x => x != null);
+let asking = false;
+async function setCount(g, n) {
+  if (asking) return;
+  const rows = state[g.id], box = $('n-' + g.id);
+  if (n < rows.length) {
+    const lost = rows.slice(n).filter(isFilled).length;
+    if (lost) {
+      asking = true;
+      const ok = await confirmBox(lost === 1 ? 'Remove a filled-in grade?' : `Remove ${lost} filled-in grades?`,
+        `Changing this number to ${n} removes ${rows.length - n === 1 ? rowLabel(g, n) : `${rowLabel(g, n)} to ${rowLabel(g, rows.length - 1)}`}, including the grades or answers you have entered.`, 'Remove');
+      asking = false;
+      if (!ok) { box.value = rows.length; return; }
+    }
+    rows.length = n;
+  } else while (rows.length < n) rows.push(blank());
+  box.value = n;
+  syncRows(g); changed();
+}
+/* Typing grows the list at once; it only shrinks on Enter or on leaving the box,
+   so typing 12 over 3 does not briefly delete boxes at "1". */
+function typedCount(el, done) {
+  const g = groupOf(el.dataset.count), t = el.value.trim(), n = /^\d+$/.test(t) ? +t : NaN, max = CONFIG.maxAssessments, err = $('ne-' + g.id);
+  const bad = t !== '' && (Number.isNaN(n) || n > max);
+  err.textContent = bad ? `Enter a whole number from 0 to ${max}.` : '';
+  el.setAttribute('aria-invalid', bad && !done);
+  if (bad || t === '') { if (done) el.value = state[g.id].length; return; }
+  if (n > state[g.id].length || (done && n < state[g.id].length)) setCount(g, n);
+  else if (done) el.value = n;
+}
+
+const board = $('board');
+board.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.count) return typedCount(el, false);
+  if (!el.dataset.k) return;
+  const r = state[el.dataset.g][el.dataset.i];
+  r[el.dataset.k] = el.value;
+  if (el.dataset.k === 'v') delete r.x;
+  changed();
+});
+board.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.count) typedCount(el, true);
+  if (el.dataset.k === 'm' && el.value.trim() === '') { el.value = state[el.dataset.g][el.dataset.i].m = '10'; changed(); }
+});
+board.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.count) typedCount(e.target, true); });
+board.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.step) { const g = groupOf(b.dataset.g); $('ne-' + g.id).textContent = ''; setCount(g, Math.min(CONFIG.maxAssessments, Math.max(0, state[g.id].length + +b.dataset.step))); }
+  if (b.dataset.quiz) openQuiz(b.dataset.quiz, +b.dataset.i);
+});
+/* ============ Big reveal ============ */
+let timers = [];
+const stopReveal = () => { timers.forEach(clearInterval); timers = []; };
+$('go').onclick = () => {
+  if (!calculate().used.length) { $('goNote').className = 'err'; $('goNote').textContent = 'Enter at least one grade first.'; return; }
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, d = $('reveal');
+  d.className = '';
+  $('stage').innerHTML = `<div class="drum" aria-hidden="true">🥁</div><h2 id="revealTitle" role="status">Calculating your grade…</h2><div class="big spin" id="spin" aria-hidden="true">?</div>`;
+  d.showModal();
+  if (!calm) timers.push(setInterval(() => { $('spin').textContent = (Math.random() * 10).toFixed(1); }, 70));
+  timers.push(setTimeout(showGrade, calm ? 1200 : 3000));
+};
+function showGrade() {
+  stopReveal(); revealed = true; update();
+  const R = calculate(), V = gradeView(R), d = $('reveal');
+  d.className = 'g' + V.band;
+  $('stage').innerHTML = `<h2 id="revealTitle" tabindex="-1">${V.label}<span class="vh"> ${V.shown.toFixed(1)} out of 10</span></h2>
+    <div class="pop" aria-hidden="true"><div class="big">${V.big}</div><div class="face">${V.face}</div></div>
+    <div class="ten" aria-hidden="true">${tenBlocks(V.shown)}</div>
+    <p>${R.final ? 'This is an estimate. Your teacher decides your official grade.' : `You have entered ${pct(R.covered)} of your term grade, so this can still change.`}</p>
+    <button type="button" class="btn" id="revealDone">See my full results</button>
+    `;
+  d.querySelectorAll('.bit').forEach(b => b.remove());
+  if (V.shown >= 5) for (let i = 0; i < 26; i++) d.insertAdjacentHTML('beforeend', `<span class="bit" aria-hidden="true" style="left:${Math.random() * 96}%;animation-duration:${2.2 + Math.random() * 2}s;animation-delay:${Math.random()}s">${['🎉', '⭐', '🎊', '✨'][i % 4]}</span>`);
+  $('revealDone').onclick = () => d.close();
+  $('revealTitle').focus();
+}
+$('reveal').addEventListener('close', () => {
+  stopReveal(); $('reveal').querySelectorAll('.bit').forEach(b => b.remove());
+  if (revealed) scrollTo(0, Math.max(0, $('hero').getBoundingClientRect().top + scrollY - 16));
+});
+$('reset').onclick = async () => {
+  if (!await confirmBox('Reset all grades?', 'This clears every grade, every self-assessment answer and the number of assessments you have entered. You can’t undo this.', 'Reset all grades')) return;
+  state = fresh(); revealed = false; drawBoard(); save(); scrollTo(0, 0);
+};
+
+/* ============ Self-assessment ============ */
+let Q = null;   // { g, i, quiz, a: answers, step: 'intro' | question number | 'result' }
+function openQuiz(gid, i) {
+  const g = groupOf(gid), quiz = QUIZZES[g.quiz], r = state[gid][i];
+  const a = r.a ? [...r.a] : quiz.questions.map(() => null), next = a.findIndex(x => x == null);
+  Q = { g, i, quiz, a, step: a.every(x => x == null) ? 'intro' : next < 0 ? 'result' : next };
+  $('quiz').showModal(); drawQuiz();
+}
+const keepAnswers = () => { state[Q.g.id][Q.i].a = [...Q.a]; save(); };
+
+/* Colour and face for a score: green for the top, red for the bottom */
+const level = (s, top) => top === 3 ? [0, 1, 3, 4][s] : s;
+const FACES = ['😴', '😕', '😐', '😊', '🤩'];
+const quizTop = () => `<div class="top"><div><h2 id="quizTitle">${Q.quiz.title}</h2><p>${esc(rowLabel(Q.g, Q.i))}</p></div><button type="button" class="x" data-do="close" aria-label="Close">×</button></div>`;
+const introScreen = () => `<div class="body intro"><div class="qe" aria-hidden="true">👋</div><h3 tabindex="-1" id="quizHead">Before you start</h3><p>${Q.quiz.intro}</p>${Q.quiz.extra ? `<p>${Q.quiz.extra}</p>` : ''}
+  <p class="hint">${Q.quiz.questions.length} questions. ${ESTIMATE}</p></div><div class="nav"><button type="button" class="btn" data-do="close">Cancel</button><button class="btn main">Start</button></div>`;
+function questionScreen() {
+  const n = Q.step, all = Q.quiz.questions, q = all[n], last = n === all.length - 1;
+  return `<div class="body"><div class="prog">Question ${n + 1} of ${all.length}${q.pct ? ` · worth ${q.pct}% of this grade` : ''}<div class="track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="0"><i></i></div></div>
+    <fieldset><legend class="vh">${q.q}</legend><div class="qe" aria-hidden="true">${q.emoji}</div><h3 tabindex="-1" id="quizHead">${q.q}</h3>${q.hint ? `<p class="hint">${q.hint}</p>` : ''}
+    ${q.a.map((t, s) => [t, s, level(s, Q.quiz.top)]).reverse().map(([t, s, l]) => `<label class="opt lv${l}"><input type="radio" name="answer" id="opt-${s}" value="${s}"${Q.a[n] === s ? ' checked' : ''}><span class="face" aria-hidden="true">${FACES[l]}</span><span><strong>${t[0]}</strong>${t[1]}</span><i class="pill">${s}</i></label>`).join('')}
+    </fieldset></div>
+    <div class="nav"><button type="button" class="btn" data-do="back">Back</button><button class="btn main" id="next">${last ? 'Calculate my grade' : 'Continue'}</button></div>`;
+}
+function resultScreen() {
+  const { quiz, a } = Q, rows = quiz.questions.map((q, i) => ({ q, s:a[i], got:a[i] / quiz.top * q.points, gain:(quiz.top - a[i]) / quiz.top * q.points }));
+  const strong = rows.filter(r => r.s >= quiz.strongFrom);
+  const byGain = rows.filter(r => r.s < quiz.top).sort((x, y) => y.gain - x.gain);   // biggest weighted opportunity first
+  const weak = byGain.filter(r => r.s < quiz.strongFrom), areas = weak.length ? weak : byGain;
+  const now = state[Q.g.id][Q.i], old = readRow(Q.g, now).grade, label = esc(rowLabel(Q.g, Q.i)), grade = clamp10(quiz.grade(a));
+  return `<div class="body"><div class="res-top"><h3 tabindex="-1" id="quizHead" style="font-size:16px">Your estimated ${quiz === QUIZZES.attitude ? 'attitude' : 'workbook'} grade</h3><b class="num">${fmt(grade)} <small>/ 10</small> <span aria-hidden="true">${grade >= 8 ? '🎉' : grade >= 5 ? '👏' : '🌱'}</span></b></div>
+    <p class="hint">${ESTIMATE}${old !== null && fmt(old) !== fmt(grade) ? ` Using this grade will replace the ${fmt(old)} you have now for ${label}.` : ''}</p>
+    <h4>Your scores</h4><table><thead><tr><th scope="col">Criterion</th><th scope="col">Score</th><th scope="col">Adds to grade</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><th scope="row"><span aria-hidden="true">${r.q.emoji}</span> ${r.q.name}</th><td><i class="pill lv${level(r.s, quiz.top)}">${r.s} / ${quiz.top}</i></td><td>${fmt(r.got)} / ${fmt(r.q.points)}</td></tr>`).join('')}</tbody></table>
+    <div class="box lv4"><h4>⭐ Strengths</h4>${strong.length ? `<ul>${strong.map(r => `<li>${r.q.good}</li>`).join('')}</ul>` : '<p>You have reflected honestly on your learning, and that is the first step to improving it.</p>'}
+    </div><div class="box lv2"><h4>🌱 Areas for improvement</h4>${areas.length ? `<ul>${areas.map(r => `<li>${r.q.name} <span class="gain">could add up to ${fmt(r.gain)}</span></li>`).join('')}</ul>` : '<p>You gave yourself full marks in every area. Keep these habits going.</p>'}
+    </div><div class="box" style="background:var(--pale)"><h4>🚀 What to do next</h4><ul>${areas.length ? areas.slice(0, 3).map(r => `<li>${r.s <= 1 ? r.q.low : r.q.mid}</li>`).join('') : `<li>${quiz === QUIZZES.attitude ? 'Explain a method to a classmate. It is one of the best ways to check your own understanding.' : 'Choose a harder question from each topic and add it, fully worked, to your notebook for revision.'}</li>`}</ul></div></div>
+    <div class="nav res"><button class="btn main">Use this grade</button><button type="button" class="btn" data-do="review">Review my answers</button><button type="button" class="btn" data-do="again">Start again</button></div>`;
+}
+function drawQuiz() {
+  $('quizForm').innerHTML = quizTop() + (Q.step === 'intro' ? introScreen() : Q.step === 'result' ? resultScreen() : questionScreen());
+  if (typeof Q.step === 'number') quizProgress();
+  $('quizHead').focus({ preventScroll:true });
+}
+function quizProgress() {
+  const n = Q.a.filter(x => x != null).length, bar = document.querySelector('.prog .track');
+  bar.setAttribute('aria-valuenow', n); bar.firstElementChild.style.width = n / Q.a.length * 100 + '%';
+  $('next').disabled = Q.a[Q.step] == null;
+}
+$('quizForm').addEventListener('change', e => {
+  if (e.target.name !== 'answer') return;
+  Q.a[Q.step] = +e.target.value; keepAnswers(); quizProgress();
+});
+$('quizForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (Q.step === 'result') return useGrade();
+  if (Q.step === 'intro') Q.step = 0;
+  else if (Q.a[Q.step] == null) return;
+  else if (Q.step < Q.a.length - 1) Q.step++;
+  else { const gap = Q.a.findIndex(x => x == null); Q.step = gap < 0 ? 'result' : gap; }
+  drawQuiz();
+});
+$('quizForm').addEventListener('click', async e => {
+  const act = e.target.closest('[data-do]')?.dataset.do;
+  if (act === 'close') $('quiz').close();
+  if (act === 'back') { Q.step = Q.step ? Q.step - 1 : 'intro'; drawQuiz(); }
+  if (act === 'review') { Q.step = 0; drawQuiz(); }
+  if (act === 'again' && await confirmBox('Start again?', 'This clears your answers to this questionnaire. The grades on your dashboard will not change.', 'Start again')) {
+    Q.a = Q.a.map(() => null); keepAnswers(); Q.step = 'intro'; drawQuiz();
+  }
+});
+function useGrade() {
+  const { g, i, quiz, a } = Q, r = state[g.id][i], box = $(`v-${g.id}-${i}`);
+  r.x = clamp10(quiz.grade(a)); r.v = box.value = fmt(r.x);
+  changed(); $('quiz').close(); box.focus();
+}
+
+/* ============ Start ============ */
+const start = carried => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  state = clean(saved || carried);
+  drawBoard(); save();
+};
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => state);
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
