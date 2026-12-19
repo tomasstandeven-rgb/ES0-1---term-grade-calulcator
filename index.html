@@ -211,6 +211,11 @@ fieldset{border:0;margin:0;padding:0}
 .opt:has(:checked) .face{transform:scale(1.2)}
 .opt:has(:checked) .pill{background:var(--d);color:#fff}
 .opt:has(:focus-visible){outline:3px solid var(--mid);outline-offset:2px}
+.say{margin-top:22px}.say legend{font-weight:600;font-size:17px;padding:0}
+.say>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.say .opt,.say .opt:first-of-type{flex-direction:column;justify-content:center;gap:5px;margin:0;padding:10px 2px;text-align:center}
+.say .opt strong{font-size:14px}
+.say .opt:has(:checked){transform:none;background:var(--d)}.say .opt:has(:checked) strong{color:#fff}
 .qe{font-size:44px;line-height:1;margin-bottom:10px}
 td .pill{height:28px;background:var(--t);white-space:nowrap}
 .box{background:var(--t);border-radius:14px;padding:14px 18px;margin-top:16px}.body .box h4{margin:0 0 4px}
@@ -230,7 +235,7 @@ td .pill{height:28px;background:var(--t);white-space:nowrap}
  #quiz{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
  .top{padding-left:16px}.body{padding:18px 16px}.nav{padding:12px 16px}
  .nav .btn{flex:1}.nav.res .main{flex-basis:100%}
- .body h3{font-size:20px}.opt{padding:8px 12px;gap:12px;margin-top:8px;font-size:15px}.opt .face{font-size:27px}.qe{font-size:32px;margin-bottom:6px}.prog{margin-bottom:14px}
+ .body h3{font-size:20px}.opt{padding:8px 12px;gap:12px;margin-top:8px;font-size:15px}.opt .face{font-size:27px}.say>div{gap:5px}.say .opt strong{font-size:clamp(10.8px,3vw,13px);letter-spacing:-.03em}.say .opt{padding-inline:0!important;border-width:1px}.say legend{font-size:16px}.qe{font-size:32px;margin-bottom:6px}.prog{margin-bottom:14px}
 }
 </style>
 <dialog id="quiz" aria-labelledby="quizTitle"><form id="quizForm" novalidate></form></dialog>
@@ -301,45 +306,51 @@ const QUIZZES = {
   attitude: {
     title:'Attitude Self-Assessment', top:4, strongFrom:3,
     intro:'This self-assessment is an opportunity to reflect honestly on your learning habits. Choose the answers that best describe your usual behaviour, rather than what you think your teacher wants to hear.',
-    grade: s => s.reduce((a,b)=>a+b,0) / 24 * 10,
+    warning:'⚠️ Your answers show that you often disrupt the lesson. Your teacher can limit your attitude grade to 5 for this, even if your other answers are good.',
+    /* points = how much each part is worth out of 10. They must add up to 10.
+       A part with groups is scored from its statements (the average of their 0 to 4 scores).
+       star:true marks the statements that trigger the warning above when the answer is Rarely or Never. */
     questions: [
-      { emoji:'✏️', name:'Mini whiteboard use', points:10/6, q:'How effectively do you use your mini whiteboard during maths lessons?',
+      { emoji:'🎯', name:'Conduct', pct:40, points:4, good:'You respect the lesson, your teacher and your classmates.',
+        hint:'Think about your last 5 lessons. Always = all 5, Usually = 4, Sometimes = 2 or 3, Rarely = 1, Never = 0.',
+        groups:[
+          { emoji:'🤫', q:'How well do you respect the lesson?', items:[
+            { t:'I stay in my seat and ask before I stand up.', name:'Staying in your seat', star:true, good:'You stay in your seat and ask before you stand up.', tip:'If you need something, put your hand up and wait before you leave your seat.' },
+            { t:'I listen without interrupting to talk about random things.', name:'Not interrupting the lesson', star:true, good:'You listen without interrupting the lesson.', tip:'Before you speak, ask yourself: “Is this about the maths?” If not, save it for break.' },
+            { t:'I let my classmates work and don’t distract them.', name:'Letting others work', star:true, good:'You let your classmates work.', tip:'Sit next to someone who helps you focus, or ask your teacher for a different seat.' } ] },
+          { emoji:'🗣️', q:'How do you speak to your teacher?', items:[
+            { t:'I speak to my teacher politely.', name:'Speaking politely', good:'You speak to your teacher politely.', tip:'Use a calm voice, and say “please” and “thank you”, even when you are frustrated.' },
+            { t:'I try to speak to my teacher in English first.', name:'Trying in English first', good:'You try in English first.', tip:'Start every question in English. If you don’t know a word, ask: “How do you say… in English?”' } ] },
+          { emoji:'🎒', q:'Are you ready to learn?', items:[
+            { t:'I arrive on time.', name:'Arriving on time', good:'You arrive on time.', tip:'Go straight to class when the break ends, so you are there when the lesson starts.' },
+            { t:'I have my notebook and equipment ready when the lesson starts.', name:'Having your things ready', good:'You have your things ready when the lesson starts.', tip:'As soon as you sit down, take out your notebook, pen and mini whiteboard.' },
+            { t:'I start my work and keep going without being told.', name:'Starting work without being told', good:'You get on with your work without being told.', tip:'When a task is set, write the title and start question 1 within one minute.' } ] } ] },
+      { emoji:'✏️', name:'Mini whiteboard use', pct:20, points:2, q:'How effectively do you use your mini whiteboard during maths lessons?',
         a:[["Not yet", "I don’t really try, or I misuse my whiteboard."], ["Rarely", "I rarely try alone and need lots of reminders."], ["Sometimes", "I try some, but I also copy, doodle or lose focus."], ["Usually", "I try most questions myself, with a few reminders."], ["Consistently", "I try every question myself and join in."]],
         good:'You use your mini whiteboard to have a go at questions yourself.',
         low:'In your next lesson, write something for every whiteboard question, even if it is only the first step.',
         mid:'Finish your own attempt before you look at anyone else’s board.' },
-      { emoji:'📒', name:'Note-taking and classwork', points:10/6, q:'How consistently do you complete classwork and take useful mathematical notes?',
+      { emoji:'📒', name:'Classwork and notes', pct:20, points:2, q:'How consistently do you complete classwork and take useful mathematical notes?',
         a:[["Not yet", "I do little or no classwork or notes."], ["Rarely", "A lot is missing, even after reminders."], ["Sometimes", "Some of my classwork and notes are missing."], ["Usually", "I finish most of it, with a few gaps."], ["Consistently", "I finish my classwork and my notes are clear and useful."]],
         good:'You keep up with classwork and record notes you can use.',
         low:'Start by copying one worked example from every lesson, with the date and title.',
         mid:'Use the last two minutes of each lesson to check for gaps in your notes and fill them in.' },
-      { emoji:'🎯', name:'Conduct, focus and independence', points:10/6, q:'How well do you manage your behaviour and learning during lessons?',
-        a:[["Not yet", "My behaviour or lack of effort often stops learning."], ["Rarely", "I often lose focus, distract others or need reminders."], ["Sometimes", "I get distracted and need reminders to stay on task."], ["Usually", "I’m focused and respectful, with a few reminders."], ["Consistently", "I’m focused, respectful and work independently."]],
-        good:'You stay focused and manage your own learning in lessons.',
-        low:'Choose one thing that distracts you most and agree a plan with your teacher, such as a different seat.',
-        mid:'When you notice you have drifted off, go back to the last question you finished and start the next one.' },
-      { emoji:'💻', name:'Dr Frost and home practice', points:10/6, q:'How consistently do you complete independent maths practice?',
-        a:[["Not yet", "I do little or no practice."], ["Rarely", "I rarely do it, or I only try a little."], ["Sometimes", "I do some of it, but my effort varies."], ["Usually", "I do most of it and make a real effort."], ["Consistently", "I do it on time, try hard and learn from mistakes."]],
-        good:'You practise maths regularly outside lessons.',
-        low:'Pick a fixed day and do just 10 minutes of Dr Frost. A short, regular start is enough.',
-        mid:'Start each assignment the day it is set, so you have time to retry the questions you got wrong.' },
-      { emoji:'📝', name:'Low-stakes quiz performance', points:10/6, q:'How well do your low-stakes quiz results demonstrate your understanding?',
-        a:[["Not yet", "I understand very little so far, or I don’t really try."], ["Big gaps", "My results often show big gaps."], ["Partly there", "I understand some of it."], ["Good", "I understand most of it, with some gaps."], ["Strong", "My results always show I understand it well."]],
-        good:'Your quiz results show that you understand what you have been learning.',
-        low:'After your next quiz, choose one question you got wrong and ask your teacher to go through it with you.',
-        mid:'Keep a short list of the quiz topics you get wrong, and practise one of them each week.' },
-      { emoji:'💪', name:'Effort and perseverance', points:10/6, q:'How do you respond when mathematics becomes challenging?',
-        a:[["Not yet", "I don’t really try challenging work."], ["Rarely", "I often give up or avoid hard questions."], ["Sometimes", "I keep trying at times, but give up or wait for help too soon."], ["Usually", "I usually keep going and make a real effort."], ["Consistently", "I keep going, ask for help when I need it and learn from mistakes."]],
-        good:'You keep going when the maths gets difficult.',
-        low:'When you are stuck, write down what the question tells you and what you need to find. That counts as a start.',
-        mid:'Try two different approaches before asking for help, then ask about the exact step where you got stuck.' }
+      { emoji:'💪', name:'Effort', pct:20, points:2, good:'You put real effort into your maths, inside and outside lessons.',
+        hint:'Think about this half of term. This is about how hard you try, not the marks you get.',
+        groups:[
+          { emoji:'🏠', q:'How much effort do you put in at home?', items:[
+            { t:'I hand in my Dr Frost on time and really try.', name:'Dr Frost effort', good:'You hand in your Dr Frost and really try.', tip:'Start your Dr Frost the day it is set, so you have time to finish it and hand in the paper.' },
+            { t:'I find and write all the flashcard answers before the test.', name:'Preparing your flashcards', good:'You prepare all your flashcard answers before the test.', tip:'Find the flashcard answers in your notes at least three days before the test. Ask if one is missing.' },
+            { t:'I test myself on the flashcards without looking at the answers.', name:'Testing yourself', good:'You test yourself without looking at the answers.', tip:'Cover the answer, say or write it, then check. This works much better than just reading your notes.' } ] },
+          { emoji:'🧗', q:'What do you do when maths gets hard?', items:[
+            { t:'When I’m stuck, I ask for help instead of doing something else.', name:'Asking for help', good:'You ask for help when you are stuck.', tip:'When you are stuck, put your hand up and say exactly which step you don’t understand.' },
+            { t:'I keep trying when a question is hard.', name:'Keeping going', good:'You keep trying when a question is hard.', tip:'When a question looks hard, write down what you know and what you need to find. That counts as a start.' } ] } ] }
     ]
   },
   notebook: {
     title:'Notebook Self-Assessment', top:3, strongFrom:3,
     intro:'Your maths notebook is a tool for learning, not a presentation competition. What matters most is completing exercises, showing mathematical working, marking your work and learning from mistakes.',
     extra:'Theory should be clear, complete and organised. Exercises only need to be readable, show your mathematical working and include meaningful corrections.',
-    grade: s => s[0]/3*4 + s[1]/3*4 + s[2]/3*1.5 + s[3]/3*0.5,
     questions: [
       { emoji:'✅', name:'Exercises completed', pct:40, points:4, q:'How consistently have you completed your assigned exercises?',
         a:[["Very few", "I’ve done very few exercises, or none."], ["Some", "A lot of exercises are missing or unfinished."], ["Most", "Most are done, but some questions or working are missing."], ["Almost all", "Almost all are done, and I show my working."]],
@@ -366,6 +377,20 @@ const QUIZZES = {
     ]
   }
 };
+
+/* Flatten each questionnaire: items = everything the student answers, screens = what is shown at once */
+for (const z of Object.values(QUIZZES)) {
+  z.items = []; z.screens = [];
+  for (const part of z.questions) {
+    part.ids = [];
+    for (const g of part.groups || [part]) {
+      const ids = (g.items || [part]).map(it => { part.ids.push(z.items.length); return z.items.push({ ...it, part, share: part.points / (part.groups ? part.groups.flatMap(x => x.items).length : 1) }) - 1; });
+      z.screens.push({ part, emoji: g.emoji, q: g.q, ids });
+    }
+  }
+}
+const partScore = (part, a) => part.ids.reduce((s, i) => s + a[i], 0) / part.ids.length;
+const quizGrade = (z, a) => z.questions.reduce((s, part) => s + partScore(part, a) / z.top * part.points, 0);
 
 /* ============ Helpers ============ */
 const $ = id => document.getElementById(id);
@@ -403,7 +428,7 @@ const clean = saved => {
       if (typeof r.m === 'string') o.m = r.m.slice(0, 12);
       if (!g.outOf && o.m !== '10') { const old = readRow({ outOf:true }, o).grade; if (old !== null) o.v = fmt(old); o.m = '10'; }   // older saves had a maximum mark
       if (quiz && Number.isFinite(r.x) && r.x >= 0 && r.x <= 10) o.x = r.x;
-      if (quiz && Array.isArray(r.a)) o.a = quiz.questions.map((_, j) => Number.isInteger(r.a[j]) && r.a[j] >= 0 && r.a[j] <= quiz.top ? r.a[j] : null);
+      if (quiz && Array.isArray(r.a) && r.a.length === quiz.items.length) o.a = quiz.items.map((_, j) => Number.isInteger(r.a[j]) && r.a[j] >= 0 && r.a[j] <= quiz.top ? r.a[j] : null);
       return o;
     });
   }
@@ -644,10 +669,10 @@ $('reset').onclick = async () => {
 };
 
 /* ============ Self-assessment ============ */
-let Q = null;   // { g, i, quiz, a: answers, step: 'intro' | question number | 'result' }
+let Q = null;   // { g, i, quiz, a: answers, step: 'intro' | screen number | 'result' }
 function openQuiz(gid, i) {
   const g = groupOf(gid), quiz = QUIZZES[g.quiz], r = state[gid][i];
-  const a = r.a ? [...r.a] : quiz.questions.map(() => null), next = a.findIndex(x => x == null);
+  const a = r.a ? [...r.a] : quiz.items.map(() => null), next = quiz.screens.findIndex(c => c.ids.some(i => a[i] == null));
   Q = { g, i, quiz, a, step: a.every(x => x == null) ? 'intro' : next < 0 ? 'result' : next };
   $('quiz').showModal(); drawQuiz();
 }
@@ -658,28 +683,34 @@ const level = (s, top) => top === 3 ? [0, 1, 3, 4][s] : s;
 const FACES = ['😴', '😕', '😐', '😊', '🤩'];
 const quizTop = () => `<div class="top"><div><h2 id="quizTitle">${Q.quiz.title}</h2><p>${esc(rowLabel(Q.g, Q.i))}</p></div><button type="button" class="x" data-do="close" aria-label="Close">×</button></div>`;
 const introScreen = () => `<div class="body intro"><div class="qe" aria-hidden="true">👋</div><h3 tabindex="-1" id="quizHead">Before you start</h3><p>${Q.quiz.intro}</p>${Q.quiz.extra ? `<p>${Q.quiz.extra}</p>` : ''}
-  <p class="hint">${Q.quiz.questions.length} questions. ${ESTIMATE}</p></div><div class="nav"><button type="button" class="btn" data-do="close">Cancel</button><button class="btn main">Start</button></div>`;
+  <p class="hint">${Q.quiz.screens.length} short steps. ${ESTIMATE}</p></div><div class="nav"><button type="button" class="btn" data-do="close">Cancel</button><button class="btn main">Start</button></div>`;
+const SCALE = ['Never', 'Rarely', 'Sometimes', 'Usually', 'Always'];
+const choices = i => { const it = Q.quiz.items[i]; return it.a.map((t, s) => [t, s, level(s, Q.quiz.top)]).reverse().map(([t, s, l]) => `<label class="opt lv${l}"><input type="radio" name="ans-${i}" data-item="${i}" id="opt-${s}" value="${s}"${Q.a[i] === s ? ' checked' : ''}><span class="face" aria-hidden="true">${FACES[l]}</span><span><strong>${t[0]}</strong>${t[1]}</span><i class="pill">${s}</i></label>`).join(''); };
+const statement = i => `<fieldset class="say"><legend>${Q.quiz.items[i].t}</legend><div>${[4, 3, 2, 1, 0].map(s => `<label class="opt lv${s}"><input type="radio" name="ans-${i}" data-item="${i}" id="s${i}-${s}" value="${s}"${Q.a[i] === s ? ' checked' : ''}><span class="face" aria-hidden="true">${FACES[s]}</span><strong>${SCALE[s]}</strong></label>`).join('')}</div></fieldset>`;
 function questionScreen() {
-  const n = Q.step, all = Q.quiz.questions, q = all[n], last = n === all.length - 1;
-  return `<div class="body"><div class="prog">Question ${n + 1} of ${all.length}${q.pct ? ` · worth ${q.pct}% of this grade` : ''}<div class="track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="0"><i></i></div></div>
-    <fieldset><legend class="vh">${q.q}</legend><div class="qe" aria-hidden="true">${q.emoji}</div><h3 tabindex="-1" id="quizHead">${q.q}</h3>${q.hint ? `<p class="hint">${q.hint}</p>` : ''}
-    ${q.a.map((t, s) => [t, s, level(s, Q.quiz.top)]).reverse().map(([t, s, l]) => `<label class="opt lv${l}"><input type="radio" name="answer" id="opt-${s}" value="${s}"${Q.a[n] === s ? ' checked' : ''}><span class="face" aria-hidden="true">${FACES[l]}</span><span><strong>${t[0]}</strong>${t[1]}</span><i class="pill">${s}</i></label>`).join('')}
-    </fieldset></div>
-    <div class="nav"><button type="button" class="btn" data-do="back">Back</button><button class="btn main" id="next">${last ? 'Calculate my grade' : 'Continue'}</button></div>`;
+  const n = Q.step, all = Q.quiz.screens, c = all[n], part = c.part, multi = !!part.groups;
+  return `<div class="body"><div class="prog">Step ${n + 1} of ${all.length} · ${part.name}, worth ${part.pct}% of this grade<div class="track" role="progressbar" aria-label="Answers completed" aria-valuemin="0" aria-valuemax="${Q.a.length}" aria-valuenow="0"><i></i></div></div>
+    <div class="qe" aria-hidden="true">${c.emoji}</div><h3 tabindex="-1" id="quizHead">${c.q}</h3>${part.hint ? `<p class="hint">${part.hint}</p>` : ''}
+    ${multi ? c.ids.map(statement).join('') : `<fieldset><legend class="vh">${c.q}</legend>${choices(c.ids[0])}</fieldset>`}</div>
+    <div class="nav"><button type="button" class="btn" data-do="back">Back</button><button class="btn main" id="next">${n === all.length - 1 ? 'Calculate my grade' : 'Continue'}</button></div>`;
 }
 function resultScreen() {
-  const { quiz, a } = Q, rows = quiz.questions.map((q, i) => ({ q, s:a[i], got:a[i] / quiz.top * q.points, gain:(quiz.top - a[i]) / quiz.top * q.points }));
-  const strong = rows.filter(r => r.s >= quiz.strongFrom);
-  const byGain = rows.filter(r => r.s < quiz.top).sort((x, y) => y.gain - x.gain);   // biggest weighted opportunity first
-  const weak = byGain.filter(r => r.s < quiz.strongFrom), areas = weak.length ? weak : byGain;
-  const now = state[Q.g.id][Q.i], old = readRow(Q.g, now).grade, label = esc(rowLabel(Q.g, Q.i)), grade = clamp10(quiz.grade(a));
+  const { quiz, a } = Q, rows = quiz.questions.map(q => { const s = partScore(q, a); return { q, s, got: s / quiz.top * q.points }; });
+  const items = quiz.items.map((it, i) => ({ ...it, s:a[i], gain:(quiz.top - a[i]) / quiz.top * it.share }));
+  const disrupts = r => !!r.star && r.s <= 1;
+  /* A whole part is a strength when every answer in it is good; otherwise name up to two good things in it */
+  const strong = rows.flatMap(r => r.q.ids.every(i => a[i] >= quiz.strongFrom) ? [r.q.good] : r.q.groups ? r.q.ids.filter(i => a[i] === quiz.top).slice(0, 2).map(i => quiz.items[i].good) : []);
+  const byGain = items.filter(r => r.s < quiz.top).sort((x, y) => disrupts(y) - disrupts(x) || y.gain - x.gain);   // disruption first, then the biggest weighted opportunity
+  const weak = byGain.filter(r => r.s < quiz.strongFrom), areas = (weak.length ? weak : byGain).slice(0, 5);
+  const now = state[Q.g.id][Q.i], old = readRow(Q.g, now).grade, label = esc(rowLabel(Q.g, Q.i)), grade = clamp10(quizGrade(quiz, a));
   return `<div class="body"><div class="res-top"><h3 tabindex="-1" id="quizHead" style="font-size:16px">Your estimated ${quiz === QUIZZES.attitude ? 'attitude' : 'workbook'} grade</h3><b class="num">${fmt(grade)} <small>/ 10</small> <span aria-hidden="true">${grade >= 8 ? '🎉' : grade >= 5 ? '👏' : '🌱'}</span></b></div>
     <p class="hint">${ESTIMATE}${old !== null && fmt(old) !== fmt(grade) ? ` Using this grade will replace the ${fmt(old)} you have now for ${label}.` : ''}</p>
+    ${items.some(disrupts) ? `<div class="box lv0" id="disrupt" style="font-weight:600">${quiz.warning}</div>` : ''}
     <h4>Your scores</h4><table><thead><tr><th scope="col">Criterion</th><th scope="col">Score</th><th scope="col">Adds to grade</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><th scope="row"><span aria-hidden="true">${r.q.emoji}</span> ${r.q.name}</th><td><i class="pill lv${level(r.s, quiz.top)}">${r.s} / ${quiz.top}</i></td><td>${fmt(r.got)} / ${fmt(r.q.points)}</td></tr>`).join('')}</tbody></table>
-    <div class="box lv4"><h4>⭐ Strengths</h4>${strong.length ? `<ul>${strong.map(r => `<li>${r.q.good}</li>`).join('')}</ul>` : '<p>You have reflected honestly on your learning, and that is the first step to improving it.</p>'}
-    </div><div class="box lv2"><h4>🌱 Areas for improvement</h4>${areas.length ? `<ul>${areas.map(r => `<li>${r.q.name} <span class="gain">could add up to ${fmt(r.gain)}</span></li>`).join('')}</ul>` : '<p>You gave yourself full marks in every area. Keep these habits going.</p>'}
-    </div><div class="box" style="background:var(--pale)"><h4>🚀 What to do next</h4><ul>${areas.length ? areas.slice(0, 3).map(r => `<li>${r.s <= 1 ? r.q.low : r.q.mid}</li>`).join('') : `<li>${quiz === QUIZZES.attitude ? 'Explain a method to a classmate. It is one of the best ways to check your own understanding.' : 'Choose a harder question from each topic and add it, fully worked, to your notebook for revision.'}</li>`}</ul></div></div>
+    ${rows.map(r => `<tr><th scope="row"><span aria-hidden="true">${r.q.emoji}</span> ${r.q.name}</th><td><i class="pill lv${level(Math.round(r.s), quiz.top)}">${Number.isInteger(r.s) ? r.s : r.s.toFixed(1)} / ${quiz.top}</i></td><td>${fmt(r.got)} / ${fmt(r.q.points)}</td></tr>`).join('')}</tbody></table>
+    <div class="box lv4"><h4>⭐ Strengths</h4>${strong.length ? `<ul>${strong.map(t => `<li>${t}</li>`).join('')}</ul>` : '<p>You have reflected honestly on your learning, and that is the first step to improving it.</p>'}
+    </div><div class="box lv2"><h4>🌱 Areas for improvement</h4>${areas.length ? `<ul>${areas.map(r => `<li>${r.name} <span class="gain">could add up to ${fmt(r.gain)}</span></li>`).join('')}</ul>` : '<p>You gave yourself full marks in every area. Keep these habits going.</p>'}
+    </div><div class="box" style="background:var(--pale)"><h4>🚀 What to do next</h4><ul>${areas.length ? areas.slice(0, 3).map(r => `<li>${r.tip || (r.s <= 1 ? r.low : r.mid)}</li>`).join('') : `<li>${quiz === QUIZZES.attitude ? 'Explain a method to a classmate. It is one of the best ways to check your own understanding.' : 'Choose a harder question from each topic and add it, fully worked, to your notebook for revision.'}</li>`}</ul></div></div>
     <div class="nav res"><button class="btn main">Use this grade</button><button type="button" class="btn" data-do="review">Review my answers</button><button type="button" class="btn" data-do="again">Start again</button></div>`;
 }
 function drawQuiz() {
@@ -687,22 +718,23 @@ function drawQuiz() {
   if (typeof Q.step === 'number') quizProgress();
   $('quizHead').focus({ preventScroll:true });
 }
+const screenDone = () => Q.quiz.screens[Q.step].ids.every(i => Q.a[i] != null);
 function quizProgress() {
   const n = Q.a.filter(x => x != null).length, bar = document.querySelector('.prog .track');
   bar.setAttribute('aria-valuenow', n); bar.firstElementChild.style.width = n / Q.a.length * 100 + '%';
-  $('next').disabled = Q.a[Q.step] == null;
+  $('next').disabled = !screenDone();
 }
 $('quizForm').addEventListener('change', e => {
-  if (e.target.name !== 'answer') return;
-  Q.a[Q.step] = +e.target.value; keepAnswers(); quizProgress();
+  if (!e.target.dataset.item) return;
+  Q.a[e.target.dataset.item] = +e.target.value; keepAnswers(); quizProgress();
 });
 $('quizForm').addEventListener('submit', e => {
   e.preventDefault();
   if (Q.step === 'result') return useGrade();
   if (Q.step === 'intro') Q.step = 0;
-  else if (Q.a[Q.step] == null) return;
-  else if (Q.step < Q.a.length - 1) Q.step++;
-  else { const gap = Q.a.findIndex(x => x == null); Q.step = gap < 0 ? 'result' : gap; }
+  else if (!screenDone()) return;
+  else if (Q.step < Q.quiz.screens.length - 1) Q.step++;
+  else { const gap = Q.quiz.screens.findIndex(c => c.ids.some(i => Q.a[i] == null)); Q.step = gap < 0 ? 'result' : gap; }
   drawQuiz();
 });
 $('quizForm').addEventListener('click', async e => {
@@ -716,7 +748,7 @@ $('quizForm').addEventListener('click', async e => {
 });
 function useGrade() {
   const { g, i, quiz, a } = Q, r = state[g.id][i], box = $(`v-${g.id}-${i}`);
-  r.x = clamp10(quiz.grade(a)); r.v = box.value = fmt(r.x);
+  r.x = clamp10(quizGrade(quiz, a)); r.v = box.value = fmt(r.x);
   changed(); $('quiz').close(); box.focus();
 }
 
